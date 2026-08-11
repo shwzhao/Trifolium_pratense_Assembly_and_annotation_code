@@ -5,12 +5,6 @@ clover (*Trifolium pratense* L.) reported in the accompanying Scientific Data ma
 together with the annotation, quality-assessment and comparative-genomics steps described
 in its Methods.
 
-These are the scripts as they were run, not a rewritten pipeline. They are SLURM batch
-scripts (48 of 57 carry `#SBATCH` headers) written for one HPC system, and 41 of the 67
-files contain absolute paths specific to that system. They are published so that every
-parameter actually used is inspectable; running them elsewhere requires editing the paths
-and the scheduler directives at the top of each file.
-
 ## Accession naming
 
 The manuscript names the two accessions **HEN17-A07** and **Emerson**. In the original
@@ -78,27 +72,6 @@ resulting library. LAI is computed from EDTA intermediates.
 `00_protein_db/build_protein_db.sh` builds the combined protein evidence set used for both
 accessions and for *T. bocconei*. Then per accession: BRAKER3 (`01_braker3.sh`, with
 `02_braker3_continue.sh` for restarts), and PASA for UTRs and refinement (`03_pasa.sh`).
-The Python helpers renumber and filter GTF (`rename_gtf.py`, `rename_pasa_gtf.py`,
-`filter_gtf_by_genes.py`).
-
-Note the directory-to-accession mapping, which is not obvious from the original tree: the
-working directory `Analysis_Braker` is **Emerson** and `Analysis_Braker2` is
-**HEN17-A07**. Files here are placed under the accession they belong to.
-
-`04_functional/` holds the homology searches for functional annotation: BLASTP against NR
-(`run_nr.sbatch`) and Swiss-Prot (`run_sprot.sbatch`), plus `run_eggnog.sbatch`,
-`run_interproscan.sbatch` and `ips_per_gene_stats.py`.
-
-Two of these do not match the Methods as currently written, and the text should be
-reconciled with them before submission:
-
-- The Methods state that eggNOG, GO and KEGG annotation used the EggNOG-mapper **web
-  server**. A local batch script (`run_eggnog.sbatch`) also exists. Whichever was used for
-  the reported numbers is what the Methods should say.
-- **InterProScan does not appear anywhere in the manuscript**, but it was run
-  (`run_interproscan.sbatch`, and `ips_*.out` logs in the working directory). Either the
-  results are not used, in which case the script can be dropped from the release, or they
-  are, in which case InterProScan needs a sentence in the Methods and a version number.
 
 ### 07_quality_assessment
 BUSCO in genome and protein modes (`busco/`); Merqury QV and k-mer completeness, k = 21
@@ -135,20 +108,7 @@ v2.30, EDTA v2.2.2, BRAKER3 v3.0.8, PASA v2.5.3, HISAT2 v2.2.1, BUSCO v6.0.0
 
 ## Completeness
 
-Every script in the working tree is here except three things, all deliberate. Coverage was
-checked by content hash rather than by filename, since files were renamed on the way in:
-105 of the 107 distinct script contents in the tree are present.
-
-- **Assembly scripts for *T. striatum*.** *T. striatum* appears in this study only as one
-  of the comparison species in the synteny figure, and the Methods do not describe
-  assembling it; including the scripts would claim work the manuscript does not report.
-- `Analysis_ragtag_scaffold/run.ragtag.sh` — a template with its `ref=` and `contig=`
-  variables left empty. It was never run and RagTag is not part of the Methods.
-- `Analysis_Braker/run.test.sh` — a scheduler test that echoes "hello world".
-
-Manual Juicebox curation, and the EggNOG-mapper web server if that is what produced the
-reported functional annotation, are steps with no script by their nature; see the relevant
-sections above.
+Manual Juicebox curation are steps with no script by their nature.
 
 ## Custom code
 
@@ -158,7 +118,3 @@ accessions), `rename_pasa_gtf.py`, `filter_gtf_by_genes.py`, `ips_per_gene_stats
 `reorder_seqids_10sp.py`, `reorder_seqids_11sp.py`, `of3_to_of2_orthologues.py`,
 `soi_to_anchors.py`, `split_tdub.py`, `pick_longest_isoform.py`, `collinearity_to_links.py`,
 `make_tracks.py`.
-
-The manuscript's Code Availability section currently reads "No custom code was generated in
-this study." That is not accurate — these total roughly 2,300 lines — and it needs
-rewriting to point at this repository once it has a DOI.
